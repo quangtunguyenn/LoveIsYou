@@ -25,7 +25,6 @@ export function Fabrics() {
   const [at, setAt] = useState(FIRST);
   const [shown, setShown] = useState(FIRST);
   const [shut, setShut] = useState(false);
-  const [flat, setFlat] = useState(false); // máy không có WebGL
 
   useEffect(() => {
     const s: CurtainState = { l: SHUT.width, r: SHUT.width, lt: 0, rt: 0 };
@@ -35,7 +34,6 @@ export function Fabrics() {
         s.l = s.r += (goal.current.width - s.l) * k;
         s.lt = s.rt += (goal.current.tie - s.lt) * k;
       });
-      if (!curtain) return setFlat(true);
       wear.current = (i) => curtain.wear(textureOf(fabrics[i].id), fabrics[i].size);
       wear.current(FIRST);
       return curtain.destroy;
@@ -93,8 +91,6 @@ export function Fabrics() {
             </div>
           </figure>
 
-          {/* Khi máy không có WebGL: hai dải vải phẳng thay cho rèm chuyển động */}
-          {flat && ["left-0", "right-0"].map((side) => <span key={side} className={`absolute inset-y-0 ${side} w-[24%] bg-size-[14rem] shadow-xl`} style={{ backgroundImage: `url(${textureOf(f.id)})` }} />)}
           <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2 bg-linear-to-b from-[#f3bd6a] to-amber shadow-[0_4px_10px_rgb(38_26_64/0.35)]" />
         </div>

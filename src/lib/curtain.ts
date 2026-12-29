@@ -121,13 +121,76 @@ void main(){
 
 const MAX_PIXELS = 2.2e6; // giữ hình mượt trên màn hình lớn và máy yếu
 
+/** Máy không có card đồ hoạ thì WebGL chạy bằng CPU và làm đứng cả trang: coi như không có WebGL. */
+let noGpu = false;
+function openGl(canvas: HTMLCanvasElement) {
+  if (noGpu) return null;
+  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, failIfMajorPerformanceCaveat: true });
+  const info = gl?.getExtension("WEBGL_debug_renderer_info");
+  const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  noGpu = !gl || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  return noGpu ? null : gl;
+}
+
+/** Rèm bằng CSS cho máy không có card đồ hoạ: cùng trạng thái đóng mở, chỉ co giãn hai cánh nên gần như không tốn CPU. */
+function flatCurtain(canvas: HTMLCanvasElement, state: CurtainState, look: CurtainLook, onFrame?: (dt: number) => void, onReady?: () => void) {
+  const shade = (k: number) => `rgb(${look.base.map((v) => Math.round(Math.min(1, v * k) * 255)).join(" ")})`;
+  const deep = look.sheen ? 0.7 : 0.86; // vải sáng thì nếp nhạt, chữ nằm trên vẫn dễ đọc
+  const folds = look.wearable
+    ? "repeating-linear-gradient(to right, rgb(40 28 20 / 0.42) 0, transparent 2.2%, rgb(255 255 255 / 0.12) 4%, rgb(40 28 20 / 0.42) 7.14%)"
+    : `repeating-linear-gradient(to right, ${shade(deep)} 0, ${shade(1)} 2.4%, ${shade(1.12)} 4%, ${shade(deep)} 7.14%)`;
+  const box = document.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  box.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none";
+  const [left, right] = (["left", "right"] as const).map((side) => {
+    const cloth = document.createElement("div");
+    cloth.style.cssText = `position:absolute;top:0;bottom:0;${side}:0;width:52%;transform-origin:${side};box-shadow:0 0 28px rgb(38 26 64 / 0.4);background:${folds}`;
+    box.append(cloth);
+    return cloth;
+  });
+  canvas.after(box);
+  let shown = "";
+  let frame = 0;
+  let last = 0;
+  const draw = (now: number) => {
+    onFrame?.(last ? Math.min(0.12, (now - last) / 1000) : 0);
+    last = now;
+    const next = `${state.l.toFixed(4)} ${state.r.toFixed(4)}`;
+    if (next !== shown) {
+      shown = next;
+      left.style.transform = `scaleX(${state.l / 0.52})`;
+      right.style.transform = `scaleX(${state.r / 0.52})`;
+    }
+    frame = requestAnimationFrame(draw);
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (entry.isIntersecting) frame = requestAnimationFrame(draw);
+  }, { rootMargin: "15% 0px" });
+  seen.observe(canvas);
+  const ready = requestAnimationFrame(() => onReady?.());
+  return {
+    destroy: () => {
+      cancelAnimationFrame(ready);
+      cancelAnimationFrame(frame);
+      seen.disconnect();
+      box.remove();
+    },
+    wear: (src: string, size: readonly [number, number]) => {
+      const h = canvas.clientHeight;
+      for (const cloth of [left, right]) cloth.style.background = `${folds}, url(${src}) 0 0 / ${size[0] * h}px ${size[1] * h}px`;
+    },
+  };
+}
+
 /**
- * Vẽ liên tục khi khung còn trong màn hình. Trả về null nếu máy không có WebGL.
+ * Vẽ liên tục khi khung còn trong màn hình. Máy không có card đồ hoạ thì dùng rèm CSS.
  * Shader biên dịch ở luồng của GPU, trang không phải đứng chờ; `onReady` chạy khi rèm bắt đầu vẽ được.
  */
 export function createCurtain(canvas: HTMLCanvasElement, state: CurtainState, look: CurtainLook, onFrame?: (dt: number) => void, onReady?: () => void) {
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl) return null;
+  const gl = openGl(canvas);
+  if (!gl) return flatCurtain(canvas, state, look, onFrame, onReady);
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
     const shader = gl.createShader(type)!;
@@ -232,13 +295,14 @@ function run(gl: WebGLRenderingContext, program: WebGLProgram, canvas: HTMLCanva
   };
 
   let visible = true;
+  let detail = 1; // hạ dần khi máy vẽ không kịp
   const resize = () => {
     // Ra khỏi màn hình thì trả lại bộ nhớ đồ hoạ
     if (!visible) {
       canvas.width = canvas.height = 1;
       return;
     }
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / Math.max(1, canvas.clientWidth * canvas.clientHeight)));
+    const ratio = detail * Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / Math.max(1, canvas.clientWidth * canvas.clientHeight)));
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -249,10 +313,18 @@ function run(gl: WebGLRenderingContext, program: WebGLProgram, canvas: HTMLCanva
   let frame = 0;
   let last = 0;
   let time = 0;
+  let slow = 0;
   const draw = (now: number) => {
     const dt = last ? Math.min(0.12, (now - last) / 1000) : 0;
     last = now;
     time += dt;
+    // Chậm hơn 30 hình/giây một lúc liền: giảm độ nét thay vì để trang giật
+    slow = dt > 0.036 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 14 && detail > 0.4) {
+      slow = 0;
+      detail *= 0.7;
+      resize();
+    }
     onFrame?.(dt);
     if (falling) {
       drop += dt / 0.85;

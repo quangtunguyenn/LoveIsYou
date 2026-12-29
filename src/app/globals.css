@@ -65,6 +65,11 @@
     cursor: pointer;
   }
 }
+/* Mở trang mới: chỉ dàn phần đầu, phần dưới dàn khi trang rảnh (layOutRest trong lib/motion.ts) */
+html[data-part] :is(main > section:nth-of-type(n + 3), footer) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1000px;
+}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -180,7 +185,7 @@ select.field {
 /* Nền vải tĩnh nằm sau canvas WebGL: hiện ngay khi trang mở, và thay thế nếu máy không có WebGL */
 .cloth {
   background:
-    url("/linen.png"),
+    url("/linen.avif"),
     linear-gradient(to bottom, rgb(70 48 30 / 0.2), transparent 5%),
     repeating-linear-gradient(to right, #ddd0bc 0, #f3ebdf 1.6vw, #f7f1e7 2.8vw, #e6dbc9 4.2vw, #ddd0bc 4.6vw);
 }
@@ -213,12 +218,12 @@ select.field {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/linen.png"), linear-gradient(to right, rgb(36 26 18 / 0.34), transparent 22%);
+  background: url("/linen.avif"), linear-gradient(to right, rgb(36 26 18 / 0.34), transparent 22%);
 }
 
 /* Rèm mái che: số nếp gấp cố định nên càng thu gọn nếp càng dày */
 .shade {
-  background-image: url("/linen.png"), linear-gradient(to right, #cbbba2 0, #ebe1d1 12%, #faf5ec 58%, #ddd0bb 100%);
+  background-image: url("/linen.avif"), linear-gradient(to right, #cbbba2 0, #ebe1d1 12%, #faf5ec 58%, #ddd0bb 100%);
   background-size: auto, calc(100% / 11) 100%;
 }
 
@@ -293,7 +298,7 @@ select.field {
   visibility: hidden;
   i {
     flex: 1;
-    background: url("/linen.png"), repeating-linear-gradient(to right, #d8cab4 0, #f3ebdf 1.1vw, #f7f1e7 1.8vw, #d8cab4 2.6vw);
+    background: url("/linen.avif"), repeating-linear-gradient(to right, #d8cab4 0, #f3ebdf 1.1vw, #f7f1e7 1.8vw, #d8cab4 2.6vw);
   }
   &.rem-cau-vong {
     flex-direction: column;

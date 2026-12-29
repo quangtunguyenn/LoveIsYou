@@ -42,10 +42,17 @@ const jsonLd = {
   sameAs: [site.facebook],
 };
 
+/**
+ * Khách mở trang mới từ đầu: chỉ dàn phần nhìn thấy trước (luật html[data-part] trong globals.css) cho nhanh.
+ * Tải lại, bấm Back hoặc link có sẵn #muc thì dàn đủ ngay để về đúng chỗ. Chạm vào trang cũng dàn đủ ngay.
+ */
+const firstPaint = `(function(){var n=performance.getEntriesByType("navigation")[0],d=document.documentElement;if(location.hash||!n||n.type!=="navigate")return;d.dataset.part="";["pointerdown","touchstart","keydown","wheel","scroll"].forEach(function(e){addEventListener(e,function(){delete d.dataset.part},{once:true,passive:true,capture:true})})})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${script.variable} ${sans.variable}`}>
+    <html lang="vi" className={`${script.variable} ${sans.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: firstPaint }} />
         <SmoothScroll />
         <Header />
         <main>{children}</main>

@@ -43,7 +43,6 @@ export function Hero() {
       cloth.current!.style.display = "none";
       stop = open();
     });
-    if (!curtain) return;
     const onMove = (e: PointerEvent) => {
       const box = canvas.current!.getBoundingClientRect();
       touch.x = (e.clientX - box.left) / box.width;

@@ -16,7 +16,7 @@ export function Finale() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef<CurtainState>({ ...OPEN });
 
-  useEffect(() => whenNear(track.current!, () => createCurtain(canvas.current!, state.current, velvetLook)?.destroy), []);
+  useEffect(() => whenNear(track.current!, () => createCurtain(canvas.current!, state.current, velvetLook).destroy), []);
 
   useMotion(({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();

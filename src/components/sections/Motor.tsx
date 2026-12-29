@@ -34,7 +34,7 @@ export function Motor({ detail = false }: { detail?: boolean }) {
       speed += (want - speed) * Math.min(1, dt * 5);
       s.l = s.r = Math.min(SHUT, Math.max(OPEN, s.l + speed * dt));
       root.current?.style.setProperty("--night", `${(((s.l - OPEN) / (SHUT - OPEN)) * 100).toFixed(1)}%`);
-    })?.destroy);
+    }).destroy);
   }, []);
 
   const press = (to: Command) => {

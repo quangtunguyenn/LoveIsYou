@@ -246,7 +246,7 @@ async function linen() {
     px[i] = px[i + 1] = px[i + 2] = v > 0 ? 255 : 60;
     px[i + 3] = Math.min(38, Math.abs(v) * 60);
   }
-  await sharp(px, { raw: { width: n, height: n, channels: 4 } }).png({ palette: true, colours: 16, effort: 10 }).toFile("public/linen.png");
+  await sharp(px, { raw: { width: n, height: n, channels: 4 } }).avif({ quality: 45, effort: 6 }).toFile("public/linen.avif");
 }
 
 mkdirSync(OUT, { recursive: true });

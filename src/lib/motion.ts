@@ -21,11 +21,25 @@ function whenIdle() {
   });
 }
 
+/**
+ * Khách mở trang mới thì các section phía dưới chưa được dàn (html[data-part], xem layout.tsx và globals.css).
+ * Trước khi hiệu ứng đo vị trí, dàn nốt từng section, mỗi section một tác vụ ngắn để trang không khựng.
+ */
+async function layOutRest() {
+  for (const el of document.querySelectorAll<HTMLElement>("html[data-part] :is(main > section, footer)")) {
+    if (!("part" in document.documentElement.dataset)) return; // khách vừa chạm vào trang, đã dàn đủ
+    el.style.contentVisibility = "visible";
+    el.getBoundingClientRect();
+    await new Promise((r) => setTimeout(r));
+  }
+  delete document.documentElement.dataset.part;
+}
+
 let line: Promise<Kit> | null = null;
 
 /** Mỗi section khởi động trong một tác vụ riêng để không chặn thao tác của khách. */
 function enqueue(job: (kit: Kit) => void) {
-  line = (line ?? whenIdle().then(() => import("./gsap"))).then(async (kit) => {
+  line = (line ?? whenIdle().then(layOutRest).then(() => import("./gsap"))).then(async (kit) => {
     await new Promise((r) => setTimeout(r));
     try {
       job(kit);
