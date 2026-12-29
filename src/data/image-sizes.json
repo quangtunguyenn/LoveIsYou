@@ -1,0 +1,174 @@
+{
+  "detail/cham-vai": [
+    750,
+    999
+  ],
+  "detail/chong-vai": [
+    1152,
+    1440
+  ],
+  "detail/lai-voan": [
+    900,
+    1198
+  ],
+  "detail/phong-ngu": [
+    1080,
+    1440
+  ],
+  "fabric/cam-close": [
+    1082,
+    1440
+  ],
+  "fabric/canh-hoa": [
+    1080,
+    1440
+  ],
+  "fabric/canh-la-close": [
+    1056,
+    1200
+  ],
+  "fabric/canh-la-room": [
+    800,
+    800
+  ],
+  "fabric/caro": [
+    1080,
+    1296
+  ],
+  "fabric/chim": [
+    1082,
+    1440
+  ],
+  "fabric/dem": [
+    750,
+    1005
+  ],
+  "fabric/en-room": [
+    1166,
+    1440
+  ],
+  "fabric/hong": [
+    1080,
+    1325
+  ],
+  "fabric/moc-lan-close": [
+    1080,
+    1080
+  ],
+  "fabric/ngoc": [
+    1080,
+    1440
+  ],
+  "fabric/ngoc-close": [
+    1080,
+    1440
+  ],
+  "fabric/rung-room": [
+    998,
+    1440
+  ],
+  "fabric/thuy-mac": [
+    1080,
+    1439
+  ],
+  "hero/room": [
+    1920,
+    1437
+  ],
+  "scene/garden": [
+    1280,
+    1395
+  ],
+  "scene/sheer": [
+    1280,
+    1337
+  ],
+  "scene/skylight": [
+    2400,
+    1653
+  ],
+  "scene/window": [
+    1900,
+    2297
+  ],
+  "types/cau-vong": [
+    1482,
+    2297
+  ],
+  "types/hai-lop": [
+    1080,
+    1325
+  ],
+  "types/mai-che": [
+    2400,
+    1653
+  ],
+  "types/tu-dong": [
+    1276,
+    956
+  ],
+  "types/vintage": [
+    1080,
+    1440
+  ],
+  "types/voan-theu": [
+    800,
+    800
+  ],
+  "works/bep-toi": [
+    1276,
+    956
+  ],
+  "works/biet-thu-xam": [
+    810,
+    1253
+  ],
+  "works/cao-tran": [
+    960,
+    947
+  ],
+  "works/cua-lon": [
+    1440,
+    983
+  ],
+  "works/goc-chu-l": [
+    1080,
+    1440
+  ],
+  "works/goc-kinh": [
+    1440,
+    1078
+  ],
+  "works/goc-voan": [
+    1080,
+    1440
+  ],
+  "works/kin-tuong": [
+    1080,
+    1440
+  ],
+  "works/man-vang": [
+    1080,
+    1440
+  ],
+  "works/phong-an": [
+    1080,
+    1325
+  ],
+  "works/sao-trang": [
+    1080,
+    1325
+  ],
+  "works/tuong-xam": [
+    788,
+    1253
+  ],
+  "works/vai-la": [
+    1310,
+    1080
+  ],
+  "works/voan-am": [
+    1354,
+    983
+  ]
+}
