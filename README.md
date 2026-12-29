@@ -34,7 +34,7 @@ npm run images   # dựng lại ảnh từ photos-data/ (xem scripts/build-image
 
 ## Hiệu ứng
 
-- `src/lib/curtain.ts`: tấm rèm WebGL dùng ở hero, rèm tự động, phòng thử rèm và cuối trang. Chỉ vẽ khi còn trong màn hình. Máy không có WebGL thì thấy nền vải tĩnh.
+- `src/lib/curtain.ts`: tấm rèm WebGL dùng ở hero, rèm tự động, phòng thử rèm và cuối trang. Chỉ vẽ khi còn trong màn hình. Máy không có card đồ hoạ thì tự dùng rèm CSS, vẫn đóng mở được.
 - `src/components/providers/Motion.tsx`: hiệu ứng cuộn chung (`data-split`, `data-rise`, `data-draw`, `data-fill`, `data-veil`).
 - Phần giữ màn hình (hero, rèm mái che, màn khép rèm cuối) chỉ kéo dài khi cuộn xuống, cuộn lên không phải tua lại (`src/lib/one-way.ts`).
 - Điện thoại và máy tính bảng dọc: nội dung hiện ngay, không giữ cuộn.
